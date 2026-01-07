@@ -7,18 +7,19 @@ from langchain.tools import tool
 from typing import Optional, Dict, Any
 from loguru import logger
 
-# 全局API客户端实例（将在Agent初始化时设置）
-_api_client = None
+# 全局数据客户端实例（将在Agent初始化时设置）
+# 可以是 LaravelAPIClient 或 DatabaseClient
+_data_client = None
 
 
-def set_api_client(client):
-    """设置全局API客户端实例
+def set_data_client(client):
+    """设置全局数据客户端实例
     
     Args:
-        client: LaravelAPIClient实例
+        client: LaravelAPIClient 或 DatabaseClient 实例
     """
-    global _api_client
-    _api_client = client
+    global _data_client
+    _data_client = client
 
 
 @tool
@@ -34,7 +35,7 @@ def get_warehouse_inventory(warehouse_id: int, product_id: Optional[int] = None)
     """
     try:
         logger.info(f"查询仓库库存: warehouse_id={warehouse_id}, product_id={product_id}")
-        result = _api_client.get_warehouse_inventory(warehouse_id, product_id)
+        result = _data_client.get_warehouse_inventory(warehouse_id, product_id)
         return str(result)
     except Exception as e:
         logger.error(f"查询仓库库存失败: {e}")
@@ -55,7 +56,7 @@ def get_product_inventory_across_warehouses(product_id: int) -> str:
     """
     try:
         logger.info(f"查询产品跨仓库库存: product_id={product_id}")
-        result = _api_client.get_product_inventory(product_id)
+        result = _data_client.get_product_inventory(product_id)
         return str(result)
     except Exception as e:
         logger.error(f"查询产品跨仓库库存失败: {e}")
@@ -76,7 +77,7 @@ def get_low_stock_products(warehouse_id: Optional[int] = None) -> str:
     """
     try:
         logger.info(f"查询低库存产品: warehouse_id={warehouse_id}")
-        result = _api_client.get_low_stock_products(warehouse_id)
+        result = _data_client.get_low_stock_products(warehouse_id)
         return str(result)
     except Exception as e:
         logger.error(f"查询低库存产品失败: {e}")
@@ -97,7 +98,7 @@ def get_product_details(product_id: int) -> str:
     """
     try:
         logger.info(f"查询产品详情: product_id={product_id}")
-        result = _api_client.get_product_details(product_id)
+        result = _data_client.get_product_details(product_id)
         return str(result)
     except Exception as e:
         logger.error(f"查询产品详情失败: {e}")
@@ -113,7 +114,7 @@ def get_warehouses() -> str:
     """
     try:
         logger.info("查询仓库列表")
-        result = _api_client.get_warehouses(active_only=True)
+        result = _data_client.get_warehouses(is_active=True)
         return str(result)
     except Exception as e:
         logger.error(f"查询仓库列表失败: {e}")

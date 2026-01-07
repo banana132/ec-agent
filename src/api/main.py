@@ -41,14 +41,39 @@ async def lifespan(app_instance: FastAPI):
         config = load_config()
         setup_logger(verbose=config.ENABLE_VERBOSE)
         
-        agent_instance = InventoryAgent(
-            laravel_api_url=config.POSPRO_API_URL,
-            laravel_api_token=config.POSPRO_API_TOKEN,
-            llm_model=config.LLM_MODEL,
-            temperature=config.LLM_TEMPERATURE,
-            max_iterations=config.MAX_ITERATIONS,
-            verbose=False  # API模式下关闭详细日志
-        )
+        # 根据配置选择数据源
+        if config.DATA_SOURCE.lower() == "database":
+            # 使用数据库直连
+            db_config = {
+                'host': config.DB_HOST,
+                'port': config.DB_PORT,
+                'database': config.DB_DATABASE,
+                'user': config.DB_USER,
+                'password': config.DB_PASSWORD
+            }
+            agent_instance = InventoryAgent(
+                data_source="database",
+                db_config=db_config,
+                llm_model=config.LLM_MODEL,
+                temperature=config.LLM_TEMPERATURE,
+                top_p=config.LLM_TOP_P,
+                llm_base_url=config.LLM_BASE_URL,
+                max_iterations=config.MAX_ITERATIONS,
+                verbose=False
+            )
+        else:
+            # 使用 API 方式（默认）
+            agent_instance = InventoryAgent(
+                laravel_api_url=config.POSPRO_API_URL,
+                laravel_api_token=config.POSPRO_API_TOKEN,
+                data_source="api",
+                llm_model=config.LLM_MODEL,
+                temperature=config.LLM_TEMPERATURE,
+                top_p=config.LLM_TOP_P,
+                llm_base_url=config.LLM_BASE_URL,
+                max_iterations=config.MAX_ITERATIONS,
+                verbose=False
+            )
         
         logger.info("Agent初始化完成")
     except Exception as e:

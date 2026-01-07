@@ -29,7 +29,7 @@ def get_supplier_info(product_id: int) -> str:
     """
     try:
         logger.info(f"查询供应商信息: product_id={product_id}")
-        result = _api_client.get_product_suppliers(product_id)
+        result = _data_client.get_product_suppliers(product_id)
         return str(result)
     except Exception as e:
         logger.error(f"查询供应商信息失败: {e}")
@@ -56,7 +56,7 @@ def get_purchase_history(
     """
     try:
         logger.info(f"查询采购历史: product={product_id}, supplier={supplier_id}, warehouse={warehouse_id}, days={days}")
-        result = _api_client.get_purchase_history(product_id, supplier_id, warehouse_id, days)
+        result = _data_client.get_purchase_history(product_id, supplier_id, warehouse_id, days)
         return str(result)
     except Exception as e:
         logger.error(f"查询采购历史失败: {e}")
@@ -72,7 +72,7 @@ def get_suppliers() -> str:
     """
     try:
         logger.info("查询供应商列表")
-        result = _api_client.get_suppliers()
+        result = _data_client.get_suppliers()
         return str(result)
     except Exception as e:
         logger.error(f"查询供应商列表失败: {e}")

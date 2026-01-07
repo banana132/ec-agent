@@ -33,7 +33,7 @@ def get_sales_trend(product_id: int, warehouse_id: Optional[int] = None, days: i
     """
     try:
         logger.info(f"分析销售趋势: product_id={product_id}, warehouse_id={warehouse_id}, days={days}")
-        result = _api_client.get_sales_trend(product_id, warehouse_id, days)
+        result = _data_client.get_sales_trend(product_id, warehouse_id, days)
         return str(result)
     except Exception as e:
         logger.error(f"分析销售趋势失败: {e}")
@@ -56,7 +56,7 @@ def get_sales_data(product_id: int, warehouse_id: Optional[int] = None, days: in
     """
     try:
         logger.info(f"获取销售数据: product_id={product_id}, warehouse_id={warehouse_id}, days={days}")
-        result = _api_client.get_sales_data(product_id, warehouse_id, days=days)
+        result = _data_client.get_sales_data(product_id, warehouse_id, days=days)
         return str(result)
     except Exception as e:
         logger.error(f"获取销售数据失败: {e}")
@@ -82,7 +82,7 @@ def analyze_inventory_health(warehouse_id: Optional[int] = None) -> str:
     """
     try:
         logger.info(f"分析库存健康度: warehouse_id={warehouse_id}")
-        result = _api_client.get_inventory_health(warehouse_id)
+        result = _data_client.get_inventory_health(warehouse_id)
         return str(result)
     except Exception as e:
         logger.error(f"分析库存健康度失败: {e}")
@@ -104,7 +104,7 @@ def compare_warehouse_performance() -> str:
     """
     try:
         logger.info("对比仓库表现")
-        result = _api_client.get_warehouse_comparison()
+        result = _data_client.get_warehouse_comparison()
         return str(result)
     except Exception as e:
         logger.error(f"对比仓库表现失败: {e}")

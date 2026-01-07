@@ -17,6 +17,9 @@ httpx>=0.25.0
 numpy>=1.24.0
 pandas>=2.0.0
 
+# 数据库
+mysql-connector-python>=8.0.0
+
 # 工具
 python-dotenv>=1.0.0
 tenacity>=8.2.0  # 重试机制

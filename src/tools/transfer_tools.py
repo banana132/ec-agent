@@ -42,7 +42,7 @@ def get_transfer_history(
     """
     try:
         logger.info(f"查询调货历史: from={from_warehouse_id}, to={to_warehouse_id}, days={days}")
-        result = _api_client.get_transfer_history(from_warehouse_id, to_warehouse_id, days)
+        result = _data_client.get_transfer_history(from_warehouse_id, to_warehouse_id, days)
         return str(result)
     except Exception as e:
         logger.error(f"查询调货历史失败: {e}")
@@ -71,7 +71,7 @@ def estimate_transfer_cost(
     """
     try:
         logger.info(f"估算调货成本: from={from_warehouse_id}, to={to_warehouse_id}, product={product_id}, qty={qty}")
-        result = _api_client.estimate_transfer_cost(from_warehouse_id, to_warehouse_id, product_id, qty)
+        result = _data_client.estimate_transfer_cost(from_warehouse_id, to_warehouse_id, product_id, qty)
         return str(result)
     except Exception as e:
         logger.error(f"估算调货成本失败: {e}")

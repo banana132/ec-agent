@@ -9,6 +9,7 @@ from loguru import logger
 from .prompts import SYSTEM_PROMPT
 from ..tools import inventory_tools, transfer_tools, restock_tools, analytics_tools
 from ..services.laravel_api_client import LaravelAPIClient
+from ..services.database_client import DatabaseClient
 from ..services.analysis_engine import AnalysisEngine
 
 
@@ -20,41 +21,79 @@ class InventoryAgent:
     
     def __init__(
         self,
-        laravel_api_url: str,
-        laravel_api_token: str,
+        laravel_api_url: str = None,
+        laravel_api_token: str = None,
+        data_source: str = "api",
+        db_config: Optional[Dict[str, Any]] = None,
         llm_model: str = "gpt-4",
         temperature: float = 0,
+        top_p: Optional[float] = None,
+        llm_base_url: Optional[str] = None,
         max_iterations: int = 10,
         verbose: bool = False
     ):
         """初始化Agent
         
         Args:
-            laravel_api_url: Laravel API基础URL
-            laravel_api_token: API认证令牌
+            laravel_api_url: Laravel API基础URL（data_source=api时必需）
+            laravel_api_token: API认证令牌（data_source=api时必需）
+            data_source: 数据源类型，'api' 或 'database'
+            db_config: 数据库配置（data_source=database时必需）
+                       包含: host, port, database, user, password
             llm_model: LLM模型名称
-            temperature: 温度参数
+            temperature: 温度参数（控制随机性，0-2，默认0）
+            top_p: 核采样参数（控制多样性，0-1，默认None使用模型默认值）
+            llm_base_url: LLM API代理地址（可选，如 http://proxy.example.com/llmproxy）
             max_iterations: 最大迭代次数
             verbose: 是否启用详细日志
         """
-        logger.info("初始化InventoryAgent...")
+        logger.info(f"初始化InventoryAgent (数据源: {data_source})...")
         
-        # 初始化API客户端
-        self.api_client = LaravelAPIClient(laravel_api_url, laravel_api_token)
+        # 初始化数据客户端
+        self.data_source = data_source.lower()
+        
+        if self.data_source == "api":
+            if not laravel_api_url or not laravel_api_token:
+                raise ValueError("使用API数据源时，必须提供 laravel_api_url 和 laravel_api_token")
+            self.data_client = LaravelAPIClient(laravel_api_url, laravel_api_token)
+        elif self.data_source == "database":
+            if not db_config:
+                raise ValueError("使用数据库数据源时，必须提供 db_config")
+            self.data_client = DatabaseClient(**db_config)
+        else:
+            raise ValueError(f"不支持的数据源类型: {data_source}，请使用 'api' 或 'database'")
         
         # 初始化分析引擎
         self.analysis_engine = AnalysisEngine()
         
         # 设置工具的全局客户端实例
-        inventory_tools.set_api_client(self.api_client)
-        transfer_tools.set_api_client(self.api_client)
+        inventory_tools.set_data_client(self.data_client)
+        transfer_tools.set_data_client(self.data_client)
         transfer_tools.set_analysis_engine(self.analysis_engine)
-        restock_tools.set_api_client(self.api_client)
-        analytics_tools.set_api_client(self.api_client)
+        restock_tools.set_data_client(self.data_client)
+        analytics_tools.set_data_client(self.data_client)
         
         # 初始化LLM
-        self.llm = ChatOpenAI(model=llm_model, temperature=temperature)
-        logger.info(f"LLM初始化完成: {llm_model}")
+        llm_kwargs = {
+            "model": llm_model,
+            "temperature": temperature
+        }
+        # top_p 可以直接作为参数传递（如果不为None）
+        if top_p is not None:
+            llm_kwargs["top_p"] = top_p
+        # 如果指定了代理URL，使用自定义的base_url
+        if llm_base_url:
+            llm_kwargs["base_url"] = llm_base_url
+        
+        self.llm = ChatOpenAI(**llm_kwargs)
+        
+        # 日志输出
+        log_parts = [f"model={llm_model}", f"temperature={temperature}"]
+        if top_p is not None:
+            log_parts.append(f"top_p={top_p}")
+        if llm_base_url:
+            log_parts.append(f"base_url={llm_base_url}")
+        logger.info(f"LLM初始化完成: {', '.join(log_parts)}")
         
         # 初始化工具
         self.tools = self._init_tools()
