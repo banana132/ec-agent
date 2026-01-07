@@ -1,5 +1,6 @@
 """POSPro智能库存管理Agent核心实现"""
 
+import os
 from langchain_classic.agents import initialize_agent, AgentType
 from langchain_classic.memory import ConversationBufferMemory
 from langchain_openai import ChatOpenAI

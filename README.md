@@ -40,7 +40,7 @@ cp env-example.txt .env
 
 ### 3. 使用方式
 
-#### 方式1：Web Chatbot界面（推荐）
+#### 方式1：Web Chatbot界面（推荐）✨
 
 启动API服务器：
 
@@ -56,6 +56,16 @@ python -m src.api.main
 ```
 
 然后在浏览器访问：`http://localhost:8001`
+
+**界面特性**：
+- 🎨 现代化深色玻璃态设计
+- 💬 流畅的对话体验和动画效果
+- 📊 精美的欢迎界面和功能介绍
+- 🚀 智能快捷操作（低库存查询、调货建议等）
+- 📱 完美支持桌面和移动端
+- ✨ 实时打字指示器和状态显示
+
+> 📖 详细设计说明请参考：[CHATBOT_UI_REDESIGN.md](./CHATBOT_UI_REDESIGN.md)
 
 #### 方式2：命令行交互
 

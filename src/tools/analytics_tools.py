@@ -7,14 +7,20 @@ from langchain.tools import tool
 from typing import Optional
 from loguru import logger
 
-# 全局API客户端实例
-_api_client = None
+# 全局数据客户端实例
+_data_client = None
 
 
 def set_api_client(client):
-    """设置全局API客户端实例"""
-    global _api_client
-    _api_client = client
+    """设置全局API客户端实例（兼容旧代码）"""
+    global _data_client
+    _data_client = client
+
+
+def set_data_client(client):
+    """设置全局数据客户端实例"""
+    global _data_client
+    _data_client = client
 
 
 @tool
